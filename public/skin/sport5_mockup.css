@@ -102,9 +102,18 @@ body.ie-edit-bar-active .mock-header {
 .main-nav a{color:#fff;text-decoration:none;padding:10px 14px;font-weight:600;border-radius:6px;transition:all 0.3s ease;font-size:15px}
 .main-nav a:hover{background:rgba(255,255,255,0.12);color:#e8f0ff}
 .nav-toggle{display:none}
-.header-actions{text-align:center}
+.header-actions{text-align:center;display:flex;align-items:center;gap:10px}
 .header-actions .search{width:150px;background:#3ac41e;border:1px solid #024616;color:#000;border-radius:20px;padding:8px 12px;font-size:13px} /* */
 .header-actions .search option{color:#000;background:#fff} /* */
+.gtranslate_wrapper{display:flex;align-items:center;min-width:auto}
+.gtranslate_wrapper .gt_switcher{width:30px !important;overflow:visible !important;position:relative}
+.gtranslate_wrapper .gt_switcher .gt_selected{background:none !important}
+.gtranslate_wrapper .gt_switcher .gt_selected a{width:30px !important;height:30px !important;padding:0 !important;border:none !important;border-radius:0;font-size:0 !important;overflow:hidden;background:none !important}
+.gtranslate_wrapper .gt_switcher .gt_selected a:after{display:none !important}
+.gtranslate_wrapper .gt_switcher .gt_selected a img{width:30px !important;height:30px !important;object-fit:cover}
+.gtranslate_wrapper .gt_switcher .gt_option{position:absolute !important;top:100% !important;left:0 !important;margin-top:4px;width:140px !important;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,0.25)}
+.gtranslate_wrapper .gt_switcher .gt_option a:not(.gt_current){width:auto !important;padding:4px 8px !important;font-size:13px !important;white-space:nowrap}
+.gtranslate_wrapper .gt_switcher .gt_option a img{margin-inline-end:6px}
 .container.main-grid, main.container {
   flex-grow: 1; /* מאפשר לתוכן הראשי לתפוס את כל השטח הפנוי */
 }
@@ -209,7 +218,7 @@ body.ie-edit-bar-active .mock-header {
   .page-shell > .side-panel .ad-placeholder{height:200px}
   .header-inner{flex-wrap:wrap;height:auto;gap:12px;padding:0 16px}
   .main-nav{order:3;width:100%;justify-content:center;margin-top:12px}
-  .header-actions{order:2}
+  .header-actions{order:2;justify-content:center;width:100%}
   .logo-area{order:1;width:100%}
   .leagues-categories{grid-template-columns:repeat(3,1fr)}
 }
@@ -230,6 +239,7 @@ body.ie-edit-bar-active .mock-header {
   .main-nav a{width:100%;text-align:center;padding:14px 0;border-radius:0;border-bottom:1px solid rgba(255,255,255,0.08)}
   .main-nav a:last-child{border-bottom:none}
   .header-actions .search{width:100%;max-width:200px}
+  .header-actions{flex-wrap:wrap}
   .strip-item{padding:0 20px;font-size:13px}
   .hero-title{font-size:32px}
   .hero-lead{font-size:16px}
