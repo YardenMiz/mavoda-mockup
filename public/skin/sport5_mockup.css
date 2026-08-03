@@ -101,6 +101,23 @@ body.ie-edit-bar-active .mock-header {
 .main-nav{display:flex;gap:16px;margin:0;padding:0;list-style:none}
 .main-nav a{color:#fff;text-decoration:none;padding:10px 14px;font-weight:600;border-radius:6px;transition:all 0.3s ease;font-size:15px}
 .main-nav a:hover{background:rgba(255,255,255,0.12);color:#e8f0ff}
+/* Google Translate returns some short nav/label strings lowercase (e.g. "main",
+   "about") while others come back capitalized ("Events") - force consistent
+   title-case on short UI labels once the page is translated to English.
+   html.translated-ltr is the class Google's widget adds to <html> when active. */
+html.translated-ltr .main-nav a,
+html.translated-ltr .tabs-nav button,
+html.translated-ltr h1,
+html.translated-ltr h2,
+html.translated-ltr h3,
+html.translated-ltr h4,
+html.translated-ltr .hero-title,
+html.translated-ltr .league-category span,
+html.translated-ltr button,
+html.translated-ltr .sidebar-section .more,
+html.translated-ltr .notice-item strong {
+  text-transform: capitalize;
+}
 .nav-toggle{display:none}
 .header-actions{text-align:center;display:flex;align-items:center;gap:10px}
 .header-actions .search{width:150px;background:#3ac41e;border:1px solid #024616;color:#000;border-radius:20px;padding:8px 12px;font-size:13px} /* */

@@ -49,6 +49,46 @@ const { title, description, hideSignupPopup = false, hideEditBar = false } = Ast
 
     initSportContent();
 
+    // Google Translate's free widget mistranslates "קטרגל" (futsal) as the
+    // nonsense transliteration "Catergal" with no way to supply a glossary
+    // override - patch the DOM text directly whenever it appears.
+    (function fixMistranslations() {
+      // Google's phonetic guess for "קטרגל" varies by context ("Catergal" in
+      // body text, "Katargal" in the page <title>, etc.) - match the K/T/R/G/L
+      // consonant skeleton loosely rather than chasing every exact spelling.
+      const fixes = [
+        [/cattle tournament/gi, 'Futsal Tournament'],
+        [/\b[ck][a-z]{0,3}t[a-z]{0,3}r[a-z]{0,3}g[a-z]{0,3}l\b/gi, 'Futsal'],
+      ];
+      const applyFixes = (text) => fixes.reduce((t, [pattern, replacement]) => t.replace(pattern, replacement), text);
+      const patchNode = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const fixed = applyFixes(node.nodeValue);
+          if (fixed !== node.nodeValue) node.nodeValue = fixed;
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+          let textNode;
+          while ((textNode = walker.nextNode())) patchNode(textNode);
+        }
+      };
+
+      const observer = new MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+          if (mutation.type === 'characterData') {
+            patchNode(mutation.target);
+          } else {
+            mutation.addedNodes.forEach(patchNode);
+          }
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+      const titleEl = document.querySelector('title');
+      if (titleEl) {
+        new MutationObserver(() => patchNode(titleEl)).observe(titleEl, { childList: true, characterData: true, subtree: true });
+      }
+    })();
+
     if (document.body.dataset.hideEditBar !== 'true') {
       getEditContext().then(mountEditBar);
     }
