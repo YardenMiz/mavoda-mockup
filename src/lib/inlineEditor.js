@@ -241,6 +241,7 @@ function mountCoordinatorEditing(main, slug, refresh) {
       <input type="file" class="ie-coord-photo-file" accept="image/*">
       <div class="ie-form-actions">
         <button type="button" class="ie-save-btn">שמור</button>
+        ${photoEl && !photoEl.hidden ? '<button type="button" class="ie-remove-photo-btn">הסר תמונה</button>' : ''}
         <button type="button" class="ie-cancel-btn">ביטול</button>
       </div>
     `;
@@ -271,6 +272,17 @@ function mountCoordinatorEditing(main, slug, refresh) {
         coordinator_phone: phoneInput.value,
         coordinator_email: emailInput.value.trim() || null,
         coordinator_photo,
+      }).eq('slug', slug);
+      if (error) return showFormError(form, error);
+      form.remove();
+      await refresh();
+    });
+    form.querySelector('.ie-remove-photo-btn')?.addEventListener('click', async () => {
+      const { error } = await supabase.from('sports').update({
+        coordinator_name: nameInput.value,
+        coordinator_phone: phoneInput.value,
+        coordinator_email: emailInput.value.trim() || null,
+        coordinator_photo: null,
       }).eq('slug', slug);
       if (error) return showFormError(form, error);
       form.remove();
@@ -939,6 +951,7 @@ export function mountAboutImageEditor(figureEl, slot, imageRow, refresh) {
       <input type="text" class="ie-caption" placeholder="כיתוב">
       <div class="ie-form-actions">
         <button type="button" class="ie-save-btn">שמור</button>
+        ${imageRow?.image_url ? '<button type="button" class="ie-remove-photo-btn">הסר תמונה</button>' : ''}
         <button type="button" class="ie-cancel-btn">ביטול</button>
       </div>
     `;
@@ -961,6 +974,16 @@ export function mountAboutImageEditor(figureEl, slot, imageRow, refresh) {
       const { error } = await supabase.from('about_people_images').upsert({
         slot,
         image_url,
+        caption: form.querySelector('.ie-caption').value.trim(),
+      }, { onConflict: 'slot' });
+      if (error) return showFormError(form, error);
+      form.remove();
+      await refresh();
+    });
+    form.querySelector('.ie-remove-photo-btn')?.addEventListener('click', async () => {
+      const { error } = await supabase.from('about_people_images').upsert({
+        slot,
+        image_url: null,
         caption: form.querySelector('.ie-caption').value.trim(),
       }, { onConflict: 'slot' });
       if (error) return showFormError(form, error);

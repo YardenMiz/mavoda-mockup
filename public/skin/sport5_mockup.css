@@ -86,7 +86,7 @@ body.ie-edit-bar-active .mock-header {
 }.page-shell > .side-panel{background:linear-gradient(180deg,#ffffff 0%, #f7f7f7 100%);border:1px solid #e5e7eb;border-radius:14px;min-height:320px;box-shadow:0 2px 8px rgba(0,0,0,0.04);padding:16px}
 .page-shell > .side-panel .ad-placeholder{display:flex;align-items:center;justify-content:center;height:50vh;border:none;border-radius:12px;color:#64748b;font-size:14px;font-weight:700;background:transparent;box-shadow:none;overflow:hidden;text-align:center;padding:16px}
 .ad-placeholder a{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
-.ad-placeholder img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.ad-placeholder img{width:100%;height:100%;object-fit:contain;border-radius:12px}
 .page-shell > .main-content{min-width:0}
 .header-inner {
   display: flex;
