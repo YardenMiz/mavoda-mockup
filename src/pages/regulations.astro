@@ -9,28 +9,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
        compensation at all (unlike index.astro), so the fixed header could
        overlap the top of the page-shell at any width. Below 901px this
        falls back to the base margin-top:132px, which is correct as-is. */
-    @media (min-width: 901px) {
-      .page-shell {
-        zoom: 0.75;
-        margin-top: 184px;
-      }
-    }
-    .header-actions {
-      text-align: center;
-    }
-    .header-actions .search {
-      width: 150px;
-      background: #3ac41e;
-      border: 1px solid #024616;
-      color: #000;
-      border-radius: 20px;
-      padding: 8px 12px;
-      font-size: 13px;
-    }
-    .header-actions .search option {
-      color: #000;
-      background: #fff;
-    }
+    /* Redesign: the header is now sticky in normal flow, so the old
+       zoom + margin-top compensation is no longer needed here. */
     .dropdown-menu {
       display: none !important;
     }

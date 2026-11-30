@@ -1,9 +1,10 @@
 <header class="mock-header">
   <div class="container header-inner">
-    <div class="logo-area" style="display:flex;align-items:center;gap:12px;background:#fff;padding:6px 14px;border-radius:10px;">
-      <img src="skin/design/logo.png" alt="לוגו" class="logo">
-      <a href="https://www.histadrut.org.il/" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;">
-        <img src="skin/design/histadrut-logo-he.svg" alt="לוגו הסתדרות" style="height:58px;width:auto;" width="120" height="100">
+    <div class="logo-area">
+      <a href="index.html" aria-label="העמותה לספורט - דף הבית"><img src="skin/design/logo.png" alt="העמותה לספורט במקומות העבודה - חיפה והצפון" class="logo" width="300" height="260"></a>
+      <span class="logo-divider" aria-hidden="true"></span>
+      <a class="histadrut-link" href="https://www.histadrut.org.il/" target="_blank" rel="noopener noreferrer">
+        <img class="histadrut" src="skin/design/histadrut-logo-he.svg" alt="לוגו הסתדרות" width="120" height="100">
       </a>
     </div>
     <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="תפריט ניווט">☰</button>
@@ -48,12 +49,12 @@
       "flag_style": "2d",
       "flag_size": 24,
       "switcher_horizontal_position": "inline",
-      "switcher_text_color": "#fff",
-      "switcher_arrow_color": "#fff",
-      "switcher_border_color": "rgba(255,255,255,0.3)",
-      "switcher_background_color": "rgba(255,255,255,0.12)",
-      "switcher_background_shadow_color": "rgba(255,255,255,0.12)",
-      "switcher_background_hover_color": "rgba(255,255,255,0.22)",
+      "switcher_text_color": "#14161c",
+      "switcher_arrow_color": "#14161c",
+      "switcher_border_color": "#e2e5eb",
+      "switcher_background_color": "#ffffff",
+      "switcher_background_shadow_color": "#ffffff",
+      "switcher_background_hover_color": "#f3f4f7",
       "dropdown_background_color": "#fff",
       "dropdown_text_color": "#000",
       "dropdown_hover_color": "#eee"
@@ -90,6 +91,12 @@
         }
       });
     }
+
+    // Mark the current page in the nav.
+    const here = location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#main-nav a').forEach((a) => {
+      if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
+    });
 
     const navToggle = document.getElementById('nav-toggle');
     const mainNav = document.getElementById('main-nav');
