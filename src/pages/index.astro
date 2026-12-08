@@ -8,11 +8,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
        skin/sport5_mockup.css; this block only arranges the homepage. */
     .league-category { animation-delay: calc(var(--i, 0) * 45ms); }
     .home-section { margin-bottom: 56px; scroll-margin-top: 150px; }
+    /* Two layouts, switched at 1280px (where the shared CSS hides the side
+       panels). A script at the bottom of the page moves the two cards to match:
+       - Wide: "important notices" in the right rail, "latest results" in the
+         left rail, in place of the ad slots other pages show; the board
+         holds only news and the gallery.
+       - Narrower: the layout from before the rails. Notices go back to the
+         start of the board, as they were; results go in a full-width strip
+         under the board (on tablets, laptops and phones). */
     .home-board {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       gap: 18px;
       align-items: stretch;
+    }
+    @media (max-width: 1280px) {
+      .home-board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); }
     }
     @media (max-width: 1100px) {
       .home-board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -21,32 +32,58 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     @media (max-width: 700px) {
       .home-board { grid-template-columns: 1fr; }
     }
+    .home-results-slot:not(:empty) { margin-top: 18px; }
 
-    /* Notices: the one dark card on the board, so urgent news stands out. */
-    .notices-card {
+    .page-shell.page-shell--home {
+      grid-template-columns: minmax(220px, 290px) minmax(0, 1fr) minmax(220px, 290px);
+    }
+    .page-shell > .side-panel.home-rail {
+      border: 0;
+      padding: 0;
+      min-height: 0;
+    }
+    @media (max-width: 1280px) {
+      .page-shell.page-shell--home { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Card height: in a rail it fills the screen under the sticky header;
+       in the board or the strip it takes the height of its content. */
+    .home-rail .rail-card {
+      height: calc(100vh - var(--strip-h) - 132px);
+      min-height: 460px;
+    }
+    .home-board .rail-card .rail-scroll { min-height: 380px; }
+    .home-results-slot .rail-card .rail-scroll { min-height: 300px; }
+
+    /* Rail cards: dark, so urgent news and fresh scores stand out. */
+    .rail-card {
       background: var(--ink);
       color: #fff;
-      padding: 22px;
+      padding: 20px 18px;
       border-radius: var(--r-md);
       display: flex;
       flex-direction: column;
       min-height: 0;
     }
-    .notices-card h3 { color: #fff; display: flex; align-items: center; gap: 12px; }
-    .notices-card h3::after {
-      content: "חי"; font-family: var(--body); font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
-      color: #fff; background: var(--red); padding: 3px 9px; border-radius: 6px;
+    .home-board .rail-card { padding: 22px; }
+    .rail-card h3 {
+      font-family: var(--display); font-weight: 800; font-size: 1.45rem; line-height: 1.2; margin: 0 0 16px;
+      color: #fff; display: flex; align-items: center; gap: 12px;
     }
-    .notices-scroll {
+    .rail-card h3::after {
+      font-family: var(--body); font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+      color: #fff; padding: 3px 9px; border-radius: 6px;
+    }
+    .notices-card h3::after { content: "חי"; background: var(--red); }
+    .rail-card .rail-scroll {
       flex: 1;
       overflow: hidden;
       position: relative;
-      min-height: 380px;
-      height: auto;
+      min-height: 200px;
       -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
               mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
     }
-    .notices-wrapper {
+    .rail-card .rail-wrapper {
       display: flex;
       flex-direction: column;
       position: absolute;
@@ -54,19 +91,54 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       width: 100%;
       animation: scroll-y 40s linear infinite;
     }
-    .notices-wrapper:hover { animation-play-state: paused; }
-    .notices-group { display: flex; flex-direction: column; }
-    .notice-set { display: flex; flex-direction: column; gap: 10px; padding-bottom: 10px; }
+    .rail-card .rail-wrapper:hover { animation-play-state: paused; }
+    .rail-card .rail-wrapper.is-static { animation: none; }
+    .rail-group { display: flex; flex-direction: column; }
+    .rail-set { display: flex; flex-direction: column; gap: 10px; padding-bottom: 10px; }
     @keyframes scroll-y { 0% { transform: translateY(-50%); } 100% { transform: translateY(0); } }
-    .notices-card .notice-item {
+    @media (prefers-reduced-motion: reduce) {
+      .rail-card .rail-wrapper { animation: none; }
+    }
+    /* Admin controls for notices: kept short so the scrolling list keeps
+       most of the card. */
+    .rail-admin:not(:empty) { max-height: 40%; overflow: auto; margin-top: 10px; }
+
+    .rail-card .notice-item {
       background: rgba(255, 255, 255, 0.06);
       margin: 0;
       border-inline-start-color: var(--sun);
     }
-    .notices-card .notice-item:nth-child(3n+2) { border-inline-start-color: var(--sky); }
-    .notices-card .notice-item:nth-child(3n) { border-inline-start-color: var(--red); }
-    .notices-card .notice-item strong { color: #fff; }
-    .notices-card .notice-item p { color: #b8bec9; }
+    .rail-card .notice-item:nth-child(3n+2) { border-inline-start-color: var(--sky); }
+    .rail-card .notice-item:nth-child(3n) { border-inline-start-color: var(--red); }
+    .rail-card .notice-item strong { color: #fff; }
+    .rail-card .notice-item p { color: #b8bec9; }
+
+    /* One result: sport on top, then teams beside the score, then the date. */
+    a.result-item { display: block; text-decoration: none; color: inherit; transition: background 200ms; }
+    a.result-item:hover, a.result-item:focus-visible { background: rgba(255, 255, 255, 0.12); }
+    .result-item .result-sport {
+      display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+      color: var(--sun); margin-bottom: 4px;
+    }
+    .result-item .result-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .result-item .result-teams { color: #fff; font-weight: 700; font-size: 15px; line-height: 1.35; }
+    .result-item .result-score {
+      flex-shrink: 0; direction: ltr; font-family: var(--display); font-weight: 900; font-size: 17px;
+      color: var(--ink); background: #fff; padding: 2px 9px; border-radius: 6px;
+    }
+    .result-item .result-date { display: block; margin-top: 4px; color: #b8bec9; font-size: 13px; }
+
+    /* Latest results use a light card, unlike the dark notices: white with a
+       thin border, like the news card, so the page isn't framed in black. */
+    .rail-card.results-card { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+    .results-card h3 { color: var(--ink); }
+    .results-card .notice-item { background: var(--paper); }
+    .results-card a.result-item:hover, .results-card a.result-item:focus-visible { background: #e8eaef; }
+    .results-card .notice-item p { color: var(--muted); }
+    .results-card .result-item .result-sport { color: var(--red); }
+    .results-card .result-item .result-teams { color: var(--ink); }
+    .results-card .result-item .result-score { color: #fff; background: var(--ink); }
+    .results-card .result-item .result-date { color: var(--muted); }
 
     .gallery-card { padding: 22px; }
     .gallery-card .image-carousel { flex: 1; min-height: 300px; height: auto; }
@@ -87,7 +159,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </style>
 </Fragment>
 
-<main class="container"><div class="page-shell"><aside class="side-panel"><div class="ad-placeholder" data-ad-slot="left"></div></aside><div class="main-content">
+<main class="container"><div class="page-shell page-shell--home">
+  <!-- RTL grid: the first aside sits on the right, the last on the left. -->
+  <aside class="side-panel home-rail home-rail--notices">
+    <div class="notices-card rail-card">
+      <h3>הודעות חשובות</h3>
+      <div class="notices-scroll rail-scroll">
+        <div class="notices-wrapper rail-wrapper"></div>
+      </div>
+      <div id="notices-admin" class="rail-admin"></div>
+    </div>
+  </aside>
+  <div class="main-content">
     <section class="hero">
       <img src="skin/design/sec_bg.jpg" alt="" class="hero-img" width="1920" height="1080" style="object-position: left center">
       <svg class="hero-arcs" viewBox="0 0 600 400" aria-hidden="true">
@@ -177,13 +260,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
       </div>
       <div class="home-board">
-        <div class="notices-card">
-          <h3>הודעות חשובות</h3>
-          <div class="notices-scroll">
-            <div class="notices-wrapper"></div>
-          </div>
-          <div id="notices-admin"></div>
-        </div>
         <section class="news-articles">
           <h2 class="section-title">חדשות ומאמרים</h2>
           <div class="articles-grid"></div>
@@ -199,12 +275,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <div id="site-gallery-admin"></div>
         </aside>
       </div>
+      <!-- Holds "latest results" below 1280px; see placeHomeRailCards. -->
+      <div class="home-results-slot"></div>
     </section>
     <div id="image-lightbox" class="image-lightbox" hidden>
       <button type="button" class="image-lightbox-close" aria-label="סגור">&times;</button>
       <img id="image-lightbox-img" src="" alt="תמונה מוגדלת">
     </div>
-  </div><aside class="side-panel"><div class="ad-placeholder" data-ad-slot="right"></div></aside></div></main>
+  </div>
+  <aside class="side-panel home-rail home-rail--results">
+    <div class="results-card rail-card">
+      <h3>תוצאות אחרונות</h3>
+      <div class="rail-scroll">
+        <div class="results-wrapper rail-wrapper"></div>
+      </div>
+    </div>
+  </aside>
+</div></main>
 
 
 <script>
@@ -229,19 +316,46 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       mountSiteGalleryEditControls(adminContainer, data || [], refreshSiteGalleryAdmin);
     }
 
-    // --- Homepage notices (marquee) -----------------------------------------
+    // --- Where the two cards sit -----------------------------------------------
 
-    function buildNoticeSetHtml(notices) {
-      return `<div class="notice-set">${notices.map((n) => `
-        <div class="notice-item">
-          <strong>${escapeHtml(n.title)}</strong>
-          <p>${escapeHtml(n.body)}</p>
-        </div>`).join('')}</div>`;
+    // The side rails only show from 1280px up (the shared CSS hides them
+    // below that). Under 1280px, move notices back to the start of the board
+    // and results into the strip under it, so they never vanish. The nodes
+    // are moved, not copied, so the admin controls and the running marquee
+    // move with them.
+    const wideLayout = window.matchMedia('(min-width: 1281px)');
+    function placeHomeRailCards() {
+      const notices = document.querySelector('.notices-card');
+      const results = document.querySelector('.results-card');
+      if (wideLayout.matches) {
+        document.querySelector('.home-rail--notices')?.appendChild(notices);
+        document.querySelector('.home-rail--results')?.appendChild(results);
+      } else {
+        document.querySelector('.home-board')?.prepend(notices);
+        document.querySelector('.home-results-slot')?.appendChild(results);
+      }
     }
+    placeHomeRailCards();
+    wideLayout.addEventListener('change', placeHomeRailCards);
 
-    function buildNoticesGroupHtml(notices, ariaHidden) {
-      const sets = [0, 1, 2].map(() => buildNoticeSetHtml(notices)).join('');
-      return `<div class="notices-group"${ariaHidden ? ' aria-hidden="true"' : ''}>${sets}</div>`;
+    // --- Side-rail marquees (notices on the right, results on the left) ------
+
+    // Fills a rail with an endlessly scrolling list: two identical groups,
+    // each holding the items three times, so the -50% loop has no seam. The
+    // second group is hidden from screen readers so each item is read once.
+    function renderRail(wrapper, itemsHtml, emptyText) {
+      if (!wrapper) return;
+      if (!itemsHtml.length) {
+        wrapper.classList.add('is-static');
+        wrapper.innerHTML = `<div class="rail-group"><div class="rail-set"><div class="notice-item"><p>${escapeHtml(emptyText)}</p></div></div></div>`;
+        return;
+      }
+      wrapper.classList.remove('is-static');
+      const set = `<div class="rail-set">${itemsHtml.join('')}</div>`;
+      const group = (hidden) => `<div class="rail-group"${hidden ? ' aria-hidden="true"' : ''}>${set}${set}${set}</div>`;
+      wrapper.innerHTML = group(false) + group(true);
+      // Copies in the hidden group must not be reachable with Tab either.
+      wrapper.querySelectorAll('.rail-group[aria-hidden="true"] a').forEach((a) => a.setAttribute('tabindex', '-1'));
     }
 
     async function refreshNotices() {
@@ -250,16 +364,40 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       const { data } = await supabase.from('homepage_notices').select('*').order('sort_order');
       const notices = data || [];
 
-      if (wrapper) {
-        wrapper.innerHTML = notices.length
-          ? buildNoticesGroupHtml(notices, false) + buildNoticesGroupHtml(notices, true)
-          : '<div class="notices-group"><div class="notice-set"><div class="notice-item"><p>אין הודעות כרגע</p></div></div></div>';
-      }
+      renderRail(wrapper, notices.map((n) => `
+        <div class="notice-item">
+          <strong>${escapeHtml(n.title)}</strong>
+          <p>${escapeHtml(n.body)}</p>
+        </div>`), 'אין הודעות כרגע');
 
       const ctx = await getEditContext();
       if (adminContainer && ctx?.role === 'admin') {
         mountNoticesAdmin(adminContainer, notices, refreshNotices);
       }
+    }
+
+    // Latest results across every sport: the newest result rows coordinators
+    // entered on the sport pages (when_label is free text, so "newest" means
+    // most recently added). Each one links to its sport's page.
+    async function refreshLatestResults() {
+      const wrapper = document.querySelector('.results-wrapper');
+      const [matchesRes, sportsRes] = await Promise.all([
+        supabase.from('sport_matches').select('*').eq('is_result', true)
+          .order('created_at', { ascending: false }).limit(12),
+        supabase.from('sports').select('slug, name'),
+      ]);
+      const sportNames = Object.fromEntries((sportsRes.data || []).map((s) => [s.slug, s.name]));
+      const results = matchesRes.data || [];
+
+      renderRail(wrapper, results.map((m) => `
+        <a class="notice-item result-item" href="${encodeURIComponent(m.sport_slug)}.html">
+          <span class="result-sport">${escapeHtml(sportNames[m.sport_slug] || m.sport_slug)}</span>
+          <span class="result-line">
+            <span class="result-teams">${escapeHtml(m.opponent)}</span>
+            ${m.score ? `<span class="result-score">${escapeHtml(m.score)}</span>` : ''}
+          </span>
+          ${m.when_label ? `<span class="result-date">${escapeHtml(m.when_label)}</span>` : ''}
+        </a>`), 'אין תוצאות כרגע');
     }
 
     // --- Homepage news articles ----------------------------------------------
@@ -292,6 +430,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     document.addEventListener('DOMContentLoaded', async () => {
       refreshNotices();
+      refreshLatestResults();
       refreshArticles();
       const fallbackImages = [
         'skin/design/sec_bg.jpg',
