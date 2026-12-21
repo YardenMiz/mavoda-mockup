@@ -50,8 +50,8 @@ function gameHtml(g, { withScore, showCycle }) {
 
   return `<div class="results-item game-item">
     <div class="game-main">
-      <div class="teams"><span class="${win1 ? 'winner' : ''}">${escapeHtml(teamName(g.team1))}</span><span class="vs">נגד</span><span class="${win2 ? 'winner' : ''}">${escapeHtml(teamName(g.team2))}</span></div>
-      <div class="game-meta">${meta.join('')}</div>
+      <div class="teams"><span class="${win1 ? 'winner' : ''}">${escapeHtml(teamName(g.team1))}</span> <span class="vs">נגד</span> <span class="${win2 ? 'winner' : ''}">${escapeHtml(teamName(g.team2))}</span></div>
+      <div class="game-meta">${meta.join(' ')}</div>
     </div>
     ${hasScore ? `<div class="score" style="direction:rtl">${escapeHtml(g.score1)}:${escapeHtml(g.score2)}</div>` : ''}
   </div>`;
@@ -108,15 +108,15 @@ export async function initApiMatches(main, slug) {
       .join('');
     const pills = state.leagues
       .map((l) => `<button type="button" class="league-pill${l.id === state.leagueId ? ' active' : ''}" data-league="${l.id}">${escapeHtml(l.name)}</button>`)
-      .join('');
-    setPickers(`<div class="year-selector"><label>עונה:</label><select class="season-select">${seasonOptions}</select></div>${
+      .join(' ');
+    setPickers(`<div class="year-selector"><label>עונה:</label> <select class="season-select">${seasonOptions}</select></div> ${
       pills ? `<div class="league-pills" role="tablist" aria-label="ליגות">${pills}</div>` : ''}`);
   }
 
   async function loadGames() {
     syncUrl();
     if (!state.leagueId) {
-      setLists(messageHtml('אין ליגות בענף זה בעונה שנבחרה.'));
+      setLists(messageHtml('אין ליגות בענף זה בעונה שנבחרה. אפשר לבחור עונה אחרת מהרשימה למעלה.'));
       return;
     }
     setLists(messageHtml('טוען משחקים…'));
