@@ -539,6 +539,38 @@ html.translated-ltr .notice-item strong { text-transform: capitalize; }
 .results-item .date, .results-item .location, .results-item .time { color: var(--muted); font-size: 13px; font-weight: 600; }
 .results-item .location { margin-top: 2px; }
 
+/* League API pages (main[data-api]): season select + league pills + games */
+.league-picker { margin-bottom: 18px; }
+.league-picker .year-selector { margin-bottom: 14px; }
+.league-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.league-pill {
+  padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); font: 700 14px var(--body); cursor: pointer;
+  transition: background 200ms var(--ease), color 200ms, border-color 200ms;
+}
+.league-pill:hover { border-color: var(--ink); }
+.league-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.round-title {
+  margin: 22px 0 10px; font: 800 14px var(--display); color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.round-title:first-child { margin-top: 0; }
+.game-item .game-main { flex: 1; min-width: 0; }
+.game-item .teams { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.game-item .teams .vs { color: var(--muted); font-weight: 600; font-size: 13px; }
+.game-item .teams .winner { color: var(--branch-color, var(--ink)); text-decoration: underline; text-underline-offset: 4px; }
+.game-item .game-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+.game-item .game-meta .location { margin-top: 0; }
+.game-item .game-meta span { color: var(--muted); font-size: 13px; font-weight: 600; }
+.game-item .game-badge {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px;
+}
+.api-message { padding: 18px; color: var(--muted); font-weight: 600; text-align: center; }
+.api-retry {
+  margin-inline-start: 8px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--ink);
+  background: transparent; color: var(--ink); font: 700 13px var(--body); cursor: pointer;
+}
+
 .regulations-text { line-height: 1.85; color: var(--muted); font-size: 16px; max-width: 75ch; }
 .regulations-text h3 { color: var(--ink); margin: 22px 0 10px; font-size: 18px; }
 .regulations-text p { margin: 0 0 12px; }

@@ -572,7 +572,8 @@ function mountRegulationsEditing(main, slug, refresh) {
 export function mountSportEditControls(main, slug, refresh) {
   injectStyles();
   mountCoordinatorEditing(main, slug, refresh);
-  mountMatchesEditing(main, slug, refresh);
+  // API-driven pages get fixtures/results from the league API only.
+  if (!('api' in main.dataset)) mountMatchesEditing(main, slug, refresh);
   mountGalleryEditing(main, slug, refresh);
   mountRegulationsEditing(main, slug, refresh);
 }

@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js';
 import { getEditContext, canEditSport, mountSportEditControls } from './inlineEditor.js';
 import { renderRegulationControls } from './printRegulation.js';
+import { initApiMatches } from './apiMatches.js';
 
 function escapeHtml(str) {
   const div = document.createElement('div');
@@ -90,10 +91,15 @@ function wireYearSelect(container, results, onChange) {
   };
 }
 
+// On API-driven pages (main[data-api]) fixtures and results come only from
+// the league API (see apiMatches.js), never from the sport_matches table.
 async function loadAndRender(main, slug, onYearChange) {
+  const usesApi = 'api' in main.dataset;
   const [sportRes, matchesRes, galleryRes, regsRes] = await Promise.all([
     supabase.from('sports').select('*').eq('slug', slug).maybeSingle(),
-    supabase.from('sport_matches').select('*').eq('sport_slug', slug).order('created_at'),
+    usesApi
+      ? Promise.resolve({ data: [] })
+      : supabase.from('sport_matches').select('*').eq('sport_slug', slug).order('created_at'),
     supabase.from('sport_gallery').select('*').eq('sport_slug', slug).order('created_at'),
     supabase.from('sport_regulations').select('*').eq('sport_slug', slug).maybeSingle(),
   ]);
@@ -156,6 +162,9 @@ export async function initSportContent() {
   // re-attached the same way `refresh` below does after a save.
   let refresh;
   const reattachIfEditable = () => { if (editable) mountSportEditControls(main, slug, refresh); };
+
+  // Fixtures/results load once, independently of the Supabase refresh cycle.
+  if ('api' in main.dataset) initApiMatches(main, slug);
 
   await loadAndRender(main, slug, reattachIfEditable);
 
